@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AGRON - Helping Farmers</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .pulse { animation: pulse-animation 2s infinite; }
+        @keyframes pulse-animation {
+            0% { box-shadow: 0 0 0 0px rgba(34, 197, 94, 0.7); }
+            100% { box-shadow: 0 0 0 20px rgba(34, 197, 94, 0); }
+        }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    </style>
+</head>
+<body class="bg-stone-50 text-gray-900 pb-24">
+
+    <nav class="bg-green-800 text-white p-4 sticky top-0 z-50 shadow-lg flex justify-between items-center">
+        <h1 class="text-2xl font-black tracking-tighter">AGRON</h1>
+        <select id="langSelect" class="bg-green-700 border border-green-400 p-2 rounded-xl font-bold">
+            <option value="hi-IN">हिन्दी (Hindi)</option>
+            <option value="te-IN">తెలుగు (Telugu)</option>
+            <option value="mr-IN">मराठी (Marathi)</option>
+            <option value="en-US">English</option>
+        </select>
+    </nav>
+
+    <main class="max-w-md mx-auto p-4 space-y-6">
+
+        <div class="bg-orange-500 text-white p-4 rounded-3xl shadow-lg flex items-center gap-4 border-4 border-orange-200">
+            <i class="fas fa-bell text-3xl animate-bounce"></i>
+            <div>
+                <p class="font-bold text-lg leading-tight">New Money Scheme!</p>
+                <p class="text-sm opacity-90">Govt is giving ₹5000 for seeds.</p>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-[2rem] overflow-hidden shadow-xl border-2 border-green-100">
+            <div class="relative bg-black aspect-video flex items-center justify-center">
+                <img src="https://images.unsplash.com/photo-1523348837708-15d4a09cfac2?auto=format&fit=crop&w=800&q=80" class="absolute inset-0 w-full h-full object-cover opacity-60">
+                <button class="relative bg-green-500 text-white w-20 h-20 rounded-full flex items-center justify-center text-3xl shadow-2xl hover:scale-110 transition-transform">
+                    <i class="fas fa-play ml-1"></i>
+                </button>
+            </div>
+            <div class="p-6">
+                <h2 class="text-2xl font-bold mb-2">Seed Subsidy 2026</h2>
+                <div class="flex flex-col gap-3">
+                    <button onclick="speak('This scheme gives you money for seeds. You need land papers to apply.')" class="flex items-center justify-between bg-gray-100 p-4 rounded-2xl border-b-4 border-gray-300 active:border-b-0">
+                        <span class="text-lg font-semibold">🔊 Listen to Info</span>
+                        <i class="fas fa-volume-up text-green-600"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="chat-box" class="bg-white p-4 rounded-3xl shadow-inner min-h-[100px] border border-gray-200 text-center italic text-gray-500">
+            Click the green button and ask me a question...
+        </div>
+
+    </main>
+
+    <div class="fixed bottom-6 left-0 right-0 flex justify-center">
+        <button id="voiceBtn" onclick="startChat()" class="pulse bg-green-600 text-white w-24 h-24 rounded-full shadow-2xl border-8 border-white flex flex-col items-center justify-center">
+            <i class="fas fa-microphone text-4xl mb-1"></i>
+            <span class="text-[10px] font-bold uppercase">Tap to Speak</span>
+        </button>
+    </div>
+
+    <script>
+        const chatBox = document.getElementById('chat-box');
+        const langSelect = document.getElementById('langSelect');
+
+        // 1. VOICE RECOGNITION (Listening)
+        function startChat() {
+            const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+            recognition.lang = langSelect.value;
+            
+            recognition.onstart = () => {
+                chatBox.innerText = "I am listening... Please speak.";
+                document.getElementById('voiceBtn').classList.add('bg-red-600');
+            };
+
+            recognition.onresult = (event) => {
+                const userText = event.results[0][0].transcript;
+                chatBox.innerText = "You said: " + userText;
+                generateAIResponse(userText);
+            };
+
+            recognition.onend = () => {
+                document.getElementById('voiceBtn').classList.remove('bg-red-600');
+            };
+
+            recognition.start();
+        }
+
+        // 2. SIMPLE AI LOGIC (Responding)
+        function generateAIResponse(input) {
+            let response = "I'm sorry, I didn't understand. Can you say that again?";
+            
+            if(input.includes("scheme") || input.includes("yojana") || input.includes("paisa")) {
+                response = "There is a new subsidy for fertilizers. You can apply at the local office with your Aadhaar card.";
+            }
+
+            chatBox.innerHTML = `<p class="text-green-700 font-bold">AGRON says: ${response}</p>`;
+            speak(response);
+        }
+
+        // 3. TEXT TO SPEECH (Talking back)
+        function speak(text) {
+            const synth = window.speechSynthesis;
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = langSelect.value;
+            utterance.rate = 0.8; // Slow for clarity
+            synth.speak(utterance);
+        }
+    </script>
+
+</body>
+</html>
